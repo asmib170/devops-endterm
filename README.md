@@ -218,3 +218,23 @@ its health-check retry loop.
 Fresh-VM verification remains pending.
 The service is reachable from the Windows host through loopback-bound
 NAT forwarding; it is not a public internet deployment.
+
+## Live server dashboard
+
+The home page displays actual VM CPU, memory, root filesystem usage,
+and uptime in a purple dashboard. It requests /api/metrics and /health
+every five seconds and supports manual refresh.
+
+Measurements are cleared when requests fail, and the already-loaded page
+retries automatically. This behaviour was checked by stopping and
+starting the application service.
+
+The dashboard complements the separate Bash monitoring script and
+systemd timer; it does not replace their threshold checks or saved logs.
+
+See [dashboard measurement and failure behaviour](docs/live-dashboard.md).
+
+Dashboard evidence:
+- docs/evidence/32_live_dashboard.png
+- docs/evidence/33_dashboard_failure_state.png
+- docs/evidence/34_dashboard_recovered.png
