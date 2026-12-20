@@ -22,4 +22,4 @@ application under a dedicated service account.
 
 ## Project status
 
-Application and health endpoint merged; server deployment integration is pending.
+Application, health endpoint, systemd deployment, nginx proxy, SSH hardening, firewall, and scheduled monitoring verified on the project VM. Setup reapplication passed; fresh-VM verification remains pending.

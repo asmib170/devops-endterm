@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Practice Ready monitoring every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=1s
+Unit=practice-ready-monitor.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=Practice Ready Flask application
+After=network.target
+
+[Service]
+Type=simple
+User=practice-ready
+Group=practice-ready
+WorkingDirectory=/opt/practice-ready
+EnvironmentFile=/etc/practice-ready/app.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+UnsetEnvironment=PYTHONPATH PYTHONHOME
+ExecStart=/opt/practice-ready/.venv/bin/gunicorn --no-control-socket --workers 2 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - app.main:app
+Restart=on-failure
+RestartSec=3
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
