@@ -66,3 +66,73 @@ def home():
 def health():
     """Returning a lightweight response for availability monitoring."""
     return {"status": "ok"}, 200
+
+
+def read_cpu_counters():
+    """Reading Linux CPU counters without double-counting guest time."""
+    with open("/proc/stat", encoding="utf-8") as source:
+        counters = [int(value) for value in source.readline().split()[1:9]]
+
+    total = sum(counters)
+    idle = counters[3] + counters[4]
+    return total, idle
+
+
+@app.get("/api/metrics")
+def metrics():
+    """Measuring VM resources for the dashboard."""
+    import shutil
+    import time
+    from datetime import datetime, timezone
+
+    try:
+        # Sampling CPU activity over a short interval.
+        total_before, idle_before = read_cpu_counters()
+        time.sleep(0.25)
+        total_after, idle_after = read_cpu_counters()
+
+        elapsed = total_after - total_before
+        if elapsed <= 0:
+            raise ValueError("CPU sampling interval produced no counters.")
+
+        cpu = 100 * (
+            elapsed - (idle_after - idle_before)
+        ) / elapsed
+
+        # Reading total and available memory in Linux-reported kB.
+        memory = {}
+        with open("/proc/meminfo", encoding="utf-8") as source:
+            for line in source:
+                name, value = line.split(":", 1)
+                memory[name] = int(value.split()[0])
+
+        memory_percent = 100 * (
+            memory["MemTotal"] - memory["MemAvailable"]
+        ) / memory["MemTotal"]
+
+        # Measuring the root filesystem rather than the repository folder.
+        disk = shutil.disk_usage("/")
+        disk_percent = 100 * disk.used / disk.total
+
+        # Reading time since the VM booted, not application process uptime.
+        with open("/proc/uptime", encoding="utf-8") as source:
+            uptime_seconds = int(float(source.read().split()[0]))
+
+        response = app.json.response({
+            "cpu_percent": round(max(0, min(cpu, 100)), 1),
+            "memory_percent": round(memory_percent, 1),
+            "disk_percent": round(disk_percent, 1),
+            "uptime_seconds": uptime_seconds,
+            "sampled_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+    except (OSError, ValueError, KeyError, ZeroDivisionError):
+        app.logger.exception("Unable to collect dashboard metrics")
+        response = app.json.response({
+            "error": "Server measurements are temporarily unavailable."
+        })
+        response.status_code = 503
+
+    # Preventing browsers and proxies from serving old measurements.
+    response.headers["Cache-Control"] = "no-store"
+    return response
