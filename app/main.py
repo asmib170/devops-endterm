@@ -60,3 +60,9 @@ def home():
         title=app.config["SITE_TITLE"],
         environment=app.config["APP_ENV"],
     )
+
+
+@app.get("/health")
+def health():
+    """Returning a lightweight response for availability monitoring."""
+    return {"status": "ok"}, 200
