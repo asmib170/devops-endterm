@@ -22,4 +22,4 @@ application under a dedicated service account.
 
 ## Project status
 
-Repository initialised. Deployment and verification are pending.
+Deployment, SSH hardening, firewall, monitoring, and setup reapplication verified on the project VM.
