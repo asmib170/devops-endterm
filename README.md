@@ -22,4 +22,4 @@ application under a dedicated service account.
 
 ## Project status
 
-Repository initialised. Deployment and verification are pending.
+Application and health endpoint merged; server deployment integration is pending.
